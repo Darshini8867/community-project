@@ -1,5 +1,6 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,41 +17,40 @@ body {
     margin: 0;
     font-family: Arial, sans-serif;
     background: #f1f7f1;
-    color: #243b2b;
+    color: #263b2b;
 }
 
 header {
     background: #176b3a;
     color: white;
     text-align: center;
-    padding: 25px 12px;
+    padding: 25px 15px;
+}
+
+header h1 {
+    margin: 0 0 10px;
 }
 
 nav {
     background: #10552d;
-    padding: 13px;
+    padding: 14px;
     text-align: center;
 }
 
 nav a {
     color: white;
     text-decoration: none;
-    margin: 15px;
+    margin: 0 15px;
     font-weight: bold;
 }
 
-.hero {
-    text-align: center;
-    padding: 35px 15px;
-}
-
 .container {
-    background: white;
-    max-width: 650px;
-    margin: 20px auto;
+    max-width: 750px;
+    margin: 30px auto;
     padding: 25px;
+    background: white;
     border-radius: 12px;
-    box-shadow: 0 3px 12px #00000012;
+    box-shadow: 0 3px 12px #00000015;
 }
 
 h2 {
@@ -60,15 +60,15 @@ h2 {
 
 label {
     display: block;
-    margin-top: 15px;
+    margin-top: 17px;
     font-weight: bold;
 }
 
-input, textarea, select {
+input, select, textarea {
     width: 100%;
     padding: 12px;
     margin-top: 7px;
-    border: 1px solid #bbb;
+    border: 1px solid #b9cbbd;
     border-radius: 6px;
     font-size: 15px;
 }
@@ -82,39 +82,50 @@ button {
     width: 100%;
     background: #176b3a;
     color: white;
-    border: none;
     padding: 14px;
+    border: none;
+    border-radius: 6px;
     margin-top: 22px;
-    border-radius: 7px;
     font-size: 16px;
+    font-weight: bold;
     cursor: pointer;
 }
 
+button:hover {
+    background: #10552d;
+}
+
 button:disabled {
-    opacity: 0.6;
-    cursor: wait;
+    background: #888;
+    cursor: not-allowed;
 }
 
-.note {
-    color: #666;
-    font-size: 13px;
-}
-
-#result {
-    display: none;
-    background: #e8f5e9;
-    padding: 18px;
+#message {
     margin-top: 20px;
-    border-radius: 8px;
-    overflow-wrap: anywhere;
+    padding: 15px;
+    border-radius: 6px;
+    display: none;
+    line-height: 1.6;
+}
+
+.success {
+    display: block !important;
+    background: #e1f5e5;
+    color: #176b3a;
+}
+
+.error {
+    display: block !important;
+    background: #ffe8e8;
+    color: #a00000;
 }
 
 footer {
     text-align: center;
+    padding: 20px;
     background: #10552d;
     color: white;
-    padding: 20px;
-    margin-top: 40px;
+    margin-top: 35px;
 }
 </style>
 </head>
@@ -122,8 +133,8 @@ footer {
 <body>
 
 <header>
-    <h1>🌳 Park & Garden Complaint Tracker</h1>
-    <p>Keep Our Parks Clean, Green and Safe</p>
+    <h1>Public Park & Garden Complaint Tracker</h1>
+    <p>Help us maintain clean, green and beautiful public spaces.</p>
 </header>
 
 <nav>
@@ -131,177 +142,179 @@ footer {
     <a href="#complaint">Submit Complaint</a>
 </nav>
 
-<section class="hero" id="home">
-    <h2>Help Us Maintain Our Public Parks</h2>
-    <p>Report maintenance problems in your nearby parks and gardens.</p>
-</section>
-
-<div class="container" id="complaint">
-
-<h2>Submit Your Complaint</h2>
-
-<form id="complaintForm">
-
-    <label>Your Name</label>
-    <input type="text" id="name" required
-           placeholder="Enter your name">
-
-    <label>Park Name / Location</label>
-    <input type="text" id="location" required
-           placeholder="Enter park name or location">
-
-    <label>Complaint Category</label>
-    <select id="category" required>
-        <option value="">Select category</option>
-        <option>Garbage and Waste</option>
-        <option>Damaged Park Equipment</option>
-        <option>Broken Benches</option>
-        <option>Water Leakage</option>
-        <option>Damaged Lights</option>
-        <option>Garden Maintenance</option>
-        <option>Other</option>
-    </select>
-
-    <label>Complaint Description</label>
-    <textarea id="description" required
-              placeholder="Describe the problem"></textarea>
-
-    <label>Upload Photo OR Video</label>
-    <input type="file" id="media"
-           accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
-
-    <p class="note">
-        Upload either one photo or one video.
-        Maximum file size: 50 MB.
+<div class="container" id="home">
+    <h2>Welcome to Our Complaint Tracker</h2>
+    <p>
+        Citizens can report problems related to public parks and gardens.
+        Submit your complaint along with one photo or one video as proof.
     </p>
-
-    <button type="submit" id="submitBtn">
-        Submit Complaint
-    </button>
-
-</form>
-
-<div id="result">
-    <h3>Complaint Submitted Successfully!</h3>
-    <p>Your Complaint ID:</p>
-    <h2 id="complaintId"></h2>
-    <p>Please save this ID to track your complaint.</p>
-    <p>Status: <strong>Pending</strong></p>
 </div>
 
+<div class="container" id="complaint">
+    <h2>Submit Your Complaint</h2>
+
+    <form id="complaintForm">
+
+        <label for="name">Your Name</label>
+        <input type="text" id="name" required
+               placeholder="Enter your name">
+
+        <label for="location">Park Name / Location</label>
+        <input type="text" id="location" required
+               placeholder="Enter park name or location">
+
+        <label for="category">Complaint Category</label>
+        <select id="category" required>
+            <option value="">Select category</option>
+            <option value="Garbage Disposal">Garbage Disposal</option>
+            <option value="Damaged Equipment">Damaged Equipment</option>
+            <option value="Water Problem">Water Problem</option>
+            <option value="Lighting Problem">Lighting Problem</option>
+            <option value="Garden Maintenance">Garden Maintenance</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="description">Complaint Description</label>
+        <textarea id="description" required
+                  placeholder="Describe the problem"></textarea>
+
+        <label for="media">Upload One Photo OR One Video</label>
+        <input type="file" id="media"
+               accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+               required>
+
+        <small>
+            Upload only one photo or one video. Maximum size: 50 MB.
+        </small>
+
+        <button type="submit" id="submitBtn">
+            Submit Complaint
+        </button>
+
+    </form>
+
+    <div id="message"></div>
 </div>
 
 <footer>
     <p>Public Park & Garden Maintenance Complaint Tracker</p>
-    <p>Working Together for a Greener Environment</p>
+    <p>Working together for a cleaner and greener environment.</p>
 </footer>
 
 <script>
-
-// SUPABASE CONNECTION
-const SUPABASE_URL = "https://nhylbnxmvnyehqyjmufq.supabase.co/rest/v1";
+const SUPABASE_URL = "https://nhylbnxmvnyehqyjmufq.supabase.co/rest/v1/complaint";
 const SUPABASE_KEY = "sb_publishable_UtWm9RhUTrCMRr5sUw6ESw_sU2uBKk3";
 
-const db = window.supabase.createClient(
+const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
 
 const form = document.getElementById("complaintForm");
+const message = document.getElementById("message");
 const submitBtn = document.getElementById("submitBtn");
 
 form.addEventListener("submit", async function(event) {
-
     event.preventDefault();
+
+    message.className = "";
+    message.style.display = "none";
+
+    const name = document.getElementById("name").value.trim();
+    const location = document.getElementById("location").value.trim();
+    const category = document.getElementById("category").value;
+    const description = document.getElementById("description").value.trim();
+    const file = document.getElementById("media").files[0];
+
+    if (!file) {
+        showMessage("Please upload one photo or one video.", false);
+        return;
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "video/mp4",
+        "video/webm"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        showMessage("Please select a JPG, PNG, WEBP, MP4 or WEBM file.", false);
+        return;
+    }
+
+    if (file.size > 50 * 1024 * 1024) {
+        showMessage("File size must not exceed 50 MB.", false);
+        return;
+    }
 
     submitBtn.disabled = true;
     submitBtn.textContent = "Submitting...";
 
     try {
+        const extension = file.name.split(".").pop().toLowerCase();
+        const filePath = Date.now() + "-" +
+            Math.random().toString(36).substring(2) + "." + extension;
 
-        const name = document.getElementById("name").value.trim();
-        const location = document.getElementById("location").value.trim();
-        const category = document.getElementById("category").value;
-        const description = document.getElementById("description").value.trim();
-        const file = document.getElementById("media").files[0];
+        // Upload photo or video to Supabase Storage
+        const { data: uploadData, error: uploadError } =
+            await supabaseClient.storage
+                .from("complaint-media")
+                .upload(filePath, file, {
+                    contentType: file.type,
+                    upsert: false
+                });
 
-        let mediaPath = null;
-
-        if (file) {
-
-            const allowedTypes = [
-                "image/jpeg",
-                "image/png",
-                "image/webp",
-                "video/mp4",
-                "video/webm"
-            ];
-
-            if (!allowedTypes.includes(file.type)) {
-                throw new Error("Please select a supported photo or video.");
-            }
-
-            if (file.size > 50 * 1024 * 1024) {
-                throw new Error("File size must not exceed 50 MB.");
-            }
-
-            const extension = file.name.split(".").pop().toLowerCase();
-            const filePath = crypto.randomUUID() + "." + extension;
-
-            const { data: uploadData, error: uploadError } =
-                await db.storage
-                    .from("complaint-media")
-                    .upload(filePath, file, {
-                        contentType: file.type,
-                        upsert: false
-                    });
-
-            if (uploadError) throw uploadError;
-
-            mediaPath = uploadData.path;
+        if (uploadError) {
+            throw uploadError;
         }
 
-        const { data, error } = await db
+        // Save complaint information in the complaint table
+        const { error: insertError } = await supabaseClient
             .from("complaint")
             .insert([{
                 name: name,
                 "park name/location": location,
                 complaint_category: category,
                 complaint_description: description,
-                media_url: mediaPath,
+                media_url: uploadData.path,
                 status: "Pending"
-            }])
-            .select("id")
-            .single();
+            }]);
 
-        if (error) throw error;
+        if (insertError) {
+            throw insertError;
+        }
 
-        document.getElementById("complaintId").textContent =
-            data.id;
-
-        document.getElementById("result").style.display = "block";
+        showMessage(
+            "Complaint submitted successfully!<br>" +
+            "Your complaint has been recorded.<br>" +
+            "Current Status: Pending",
+            true
+        );
 
         form.reset();
 
-        document.getElementById("result").scrollIntoView({
-            behavior: "smooth"
-        });
-
     } catch (error) {
-
-        alert("Submission failed: " + error.message);
-
+        console.error("Complaint submission error:", error);
+        showMessage(
+            "Unable to submit your complaint. " +
+            "Please check your Supabase settings and try again. " +
+            "Error: " + error.message,
+            false
+        );
     } finally {
-
         submitBtn.disabled = false;
         submitBtn.textContent = "Submit Complaint";
-
     }
-
 });
 
+function showMessage(text, success) {
+    message.innerHTML = text;
+    message.className = success ? "success" : "error";
+    message.style.display = "block";
+}
 </script>
 
 </body>
 </html>
-
