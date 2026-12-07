@@ -202,7 +202,7 @@ footer {
 </footer>
 
 <script>
-const SUPABASE_URL = "https://nhylbnxmvnyehqyjmufq.supabase.co/rest/v1/complaint";
+const SUPABASE_URL = "https://nhylbnxmvnyehqyjmufq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_UtWm9RhUTrCMRr5sUw6ESw_sU2uBKk3";
 
 const supabaseClient = window.supabase.createClient(
