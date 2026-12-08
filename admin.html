@@ -104,7 +104,7 @@ const supabaseClient = supabase.createClient(
 async function loadComplaints() {
 
     const { data, error } = await supabaseClient
-        .from("complaints")
+        .from("complaint")
         .select("*")
         .order("created_at", { ascending: false });
 
