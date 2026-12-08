@@ -287,20 +287,18 @@ form.addEventListener("submit", async function(event) {
         }
 
         // Save complaint information in the complaint table
-        const { error: insertError } = await supabaseClient
-            .from("complaint")
-            .insert([{
-                name: name,
-                "park name/location": location,
-                complaint_category: category,
-                complaint_description: description,
-                media_url: uploadData.path,
-                status: "Pending"
-            }]);
+const { data: complaintId, error: insertError } =
+    await supabaseClient.rpc("submit_complaint", {
+        p_name: name,
+        p_location: location,
+        p_category: category,
+        p_description: description,
+        p_media_url: uploadData.path
+    });
 
-        if (insertError) {
-            throw insertError;
-        }
+if (insertError) {
+    throw insertError;
+}
 
         showMessage(
             "Complaint submitted successfully!<br>" +
