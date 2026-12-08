@@ -236,22 +236,33 @@ statusSelect.innerHTML = `
 statusSelect.value = c.status || "Pending";
 
 statusSelect.onchange = async function () {
+
     const newStatus = statusSelect.value;
 
-    const { error } = await supabaseClient
+    const { data, error } = await supabaseClient
         .from("complaint")
         .update({ status: newStatus })
-        .eq("id", c.id);
+        .eq("id", c.id)
+        .select("id, status")
+        .maybeSingle();
 
     if (error) {
         alert("Status update failed: " + error.message);
         statusSelect.value = c.status || "Pending";
-    } else {
-        alert("Status updated successfully!");
-        c.status = newStatus;
+        console.error(error);
+        return;
     }
-};
 
+    if (!data) {
+        alert("No complaint updated. Check database permissions.");
+        statusSelect.value = c.status || "Pending";
+        return;
+    }
+
+    c.status = data.status;
+
+    alert("Status saved successfully!");
+};
 statusCell.appendChild(statusSelect);
 row.appendChild(statusCell);
 
