@@ -90,6 +90,55 @@
     </table>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://nhylbnxmvnyehqyjmufq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_UtWm9RhUTrCMRr5sUw6ESw_sU2uBKk3";
+
+const supabaseClient = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+async function loadComplaints() {
+
+    const { data, error } = await supabaseClient
+        .from("complaints")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    const list = document.getElementById("complaintList");
+
+    if (error) {
+        list.innerHTML = "<tr><td colspan='7'>Error loading complaints</td></tr>";
+        console.error(error);
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        list.innerHTML = "<tr><td colspan='7'>No complaints found</td></tr>";
+        return;
+    }
+
+    list.innerHTML = data.map(c => `
+        <tr>
+            <td>${c.id}</td>
+            <td>${c.name}</td>
+            <td>${c["park name/location"]}</td>
+            <td>${c.complaint_category}</td>
+            <td>${c.complaint_description}</td>
+            <td>${c.media_url ? `<a href="${c.media_url}" target="_blank">View Media</a>` : "No Media"}</td>
+            <td>${c.status}</td>
+        </tr>
+    `).join("");
+}
+
+loadComplaints();
+</script>
+</body>
+</html>
+
 </body>
 </html>
 
