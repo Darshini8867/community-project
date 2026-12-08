@@ -330,6 +330,57 @@ function showMessage(text, success) {
     message.className = success ? "success" : "error";
     message.style.display = "block";
 }
+    async function trackComplaint() {
+    const complaintId = document.getElementById("trackId").value.trim();
+    const trackMessage = document.getElementById("trackMessage");
+
+    trackMessage.innerHTML = "";
+
+    if (!complaintId || !/^\d+$/.test(complaintId)) {
+        trackMessage.textContent = "Please enter a valid Complaint ID.";
+        return;
+    }
+
+    trackMessage.textContent = "Checking complaint status...";
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "track_complaint",
+            {
+                p_complaint_id: Number(complaintId)
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            trackMessage.textContent = "No complaint found with this ID.";
+            return;
+        }
+
+        const complaint = data[0];
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Complaint ID: " + complaint.id;
+
+        const status = document.createElement("p");
+        status.textContent = "Current Status: " + complaint.status;
+
+        trackMessage.replaceChildren(heading, status);
+
+        if (complaint.admin_proof_url) {
+            const proof = document.createElement("p");
+            proof.textContent = "Resolution proof is available.";
+
+            trackMessage.appendChild(proof);
+        }
+
+    } catch (error) {
+        console.error(error);
+        trackMessage.textContent =
+            "Unable to track complaint. Please try again.";
+    }
+}
 </script>
 
 </body>
