@@ -300,12 +300,13 @@ if (insertError) {
     throw insertError;
 }
 
-        showMessage(
-            "Complaint submitted successfully!<br>" +
-            "Your complaint has been recorded.<br>" +
-            "Current Status: Pending",
-            true
-        );
+showMessage(
+    "Complaint submitted successfully!<br>" +
+    "Your Complaint ID is: <strong>" + complaintId + "</strong><br>" +
+    "Please save this ID to track your complaint.<br>" +
+    "Current Status: Pending",
+    true
+);
 
         form.reset();
 
