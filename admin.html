@@ -84,7 +84,7 @@
 
     <p id="loginMessage"></p>
 </div>
-
+<div id="adminDashboard" style="display:none;">
     <h2>Manage Complaints</h2>
 
     <table>
@@ -106,6 +106,10 @@
             </tr>
         </tbody>
     </table>
+
+<button onclick="adminLogout()">Logout</button>
+
+</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -118,7 +122,36 @@ const supabaseClient = supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
+async function adminLoginUser() {
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value;
+    const loginMessage = document.getElementById("loginMessage");
 
+    loginMessage.textContent = "Checking login...";
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        loginMessage.textContent = "Login failed. Check your email and password.";
+        return;
+    }
+
+    const allowedAdminId = "327d9e8e-3e30-4736-a203-23dc43a5e915";
+
+    if (data.user.id !== allowedAdminId) {
+        await supabaseClient.auth.signOut();
+        loginMessage.textContent = "You are not authorized as an administrator.";
+        return;
+    }
+
+    document.getElementById("adminLogin").style.display = "none";
+    document.getElementById("adminDashboard").style.display = "block";
+
+    loadComplaints();
+}
 async function loadComplaints() {
 
     const { data, error } = await supabaseClient
@@ -153,6 +186,14 @@ async function loadComplaints() {
 }
 
 loadComplaints();
+    async function adminLogout() {
+    await supabaseClient.auth.signOut();
+
+    document.getElementById("adminDashboard").style.display = "none";
+    document.getElementById("adminLogin").style.display = "block";
+    document.getElementById("loginMessage").textContent =
+        "You have logged out successfully.";
+}
 </script>
 </body>
 </html>
