@@ -97,6 +97,7 @@
                 <th>Description</th>
                 <th>Media</th>
                 <th>Status</th>
+                <th>Resolution Proof</th>
             </tr>
         </thead>
 
@@ -191,34 +192,133 @@ for (const c of data) {
 
     const mediaCell = document.createElement("td");
 
-    if (c.media_url) {
-        const { data: fileData, error: fileError } =
-            await supabaseClient.storage
-                .from("complaint-media")
-                .createSignedUrl(c.media_url, 3600);
+if (c.media_url) {
+    const { data: fileData, error: fileError } =
+        await supabaseClient.storage
+            .from("complaint-media")
+            .createSignedUrl(c.media_url, 3600);
 
-        if (!fileError && fileData?.signedUrl) {
-            const link = document.createElement("a");
-            link.href = fileData.signedUrl;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.textContent = "View Media";
-            mediaCell.appendChild(link);
+    if (!fileError && fileData?.signedUrl) {
+        const url = fileData.signedUrl;
+        const isVideo = /\.(mp4|webm|mov|ogg)(\?|$)/i.test(c.media_url);
+
+        if (isVideo) {
+            const video = document.createElement("video");
+            video.src = url;
+            video.controls = true;
+            video.width = 180;
+            mediaCell.appendChild(video);
         } else {
-            mediaCell.textContent = "Media unavailable";
-            console.error("Media link error:", fileError);
+            const img = document.createElement("img");
+            img.src = url;
+            img.alt = "Complaint photo";
+            img.width = 150;
+            mediaCell.appendChild(img);
         }
     } else {
-        mediaCell.textContent = "No Media";
+        mediaCell.textContent = "Media unavailable";
+        console.error("Media error:", fileError);
+    }
+} else {
+    mediaCell.textContent = "No Media";
+}
+
+row.appendChild(mediaCell);
+addCell(c.status);
+
+// Resolution proof upload
+const proofCell = document.createElement("td");
+
+const proofInput = document.createElement("input");
+proofInput.type = "file";
+proofInput.accept = "image/*,video/*";
+proofInput.id = "proof-" + c.id;
+
+const uploadButton = document.createElement("button");
+uploadButton.textContent = "Upload Proof";
+
+uploadButton.onclick = function () {
+    const file = proofInput.files[0];
+
+    if (!file) {
+        alert("Please select a photo or video first.");
+        return;
     }
 
-    row.appendChild(mediaCell);
-    addCell(c.status);
+    uploadResolutionProof(c.id, file);
+};
 
-    list.appendChild(row);
+proofCell.appendChild(proofInput);
+proofCell.appendChild(uploadButton);
+
+if (c.admin_proof_url) {
+    const { data: proofData, error: proofError } =
+        await supabaseClient.storage
+            .from("resolution-proof")
+            .createSignedUrl(c.admin_proof_url, 3600);
+
+    if (!proofError && proofData?.signedUrl) {
+        const isVideo =
+            /\.(mp4|webm|mov|ogg)(\?|$)/i.test(c.admin_proof_url);
+
+        if (isVideo) {
+            const video = document.createElement("video");
+            video.src = proofData.signedUrl;
+            video.controls = true;
+            video.width = 150;
+            proofCell.appendChild(video);
+        } else {
+            const img = document.createElement("img");
+            img.src = proofData.signedUrl;
+            img.alt = "Resolution proof";
+            img.width = 150;
+            proofCell.appendChild(img);
+        }
+    } else {
+        proofCell.append("Proof unavailable");
+        console.error("Proof error:", proofError);
+    }
+}
+
+row.appendChild(proofCell);
+list.appendChild(row);
 }
 }
+async function uploadResolutionProof(complaintId, file) {
 
+    if (file.size > 50 * 1024 * 1024) {
+        alert("File size must be below 50 MB.");
+        return;
+    }
+
+    const filePath = complaintId + "/" + Date.now() + "_" +
+        file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    const { data: uploadData, error: uploadError } =
+        await supabaseClient.storage
+            .from("resolution-proof")
+            .upload(filePath, file);
+
+    if (uploadError) {
+        alert("Upload failed: " + uploadError.message);
+        return;
+    }
+
+    const { error: updateError } = await supabaseClient
+        .from("complaint")
+        .update({ admin_proof_url: filePath })
+        .eq("id", complaintId);
+
+    if (updateError) {
+        alert("File uploaded, but complaint update failed: " +
+            updateError.message);
+        return;
+    }
+
+    alert("Resolution proof uploaded successfully!");
+
+    loadComplaints();
+}
 
     async function adminLogout() {
     await supabaseClient.auth.signOut();
